@@ -1,0 +1,101 @@
+# GENERATED from the legacy workflow XML -- do not edit by hand.
+# python -m orchflow.importers.legacy_xml ../workflow-coordinator/incident-management-workflow-model.xml -o workflows/imw_demo.yaml --id imw_demo --name 'Incident management workflow, demo pace (legacy IMW, every 15 s)' --period 15 --deadline 15 --count wind_speed=5 --cells wind_speed=3 --count wind_direction=5 --cells wind_direction=3 --count temperature=5 --cells temperature=3 --count humidity=5 --cells humidity=3 --count aerosol_concentration=5 --cells aerosol_concentration=3 --slot 4=30.456587,-91.204823 --slot 4=30.455509,-91.205553 --slot 4=30.456587,-91.206907 --count camera_feed_intersection_1=4
+id: imw_demo
+name: Incident management workflow, demo pace (legacy IMW, every 15 s)
+tasks:
+- id: '1'
+  name: wind_speed + wind_direction + temperature + humidity + aerosol_concentration + computation_service_plume
+    + plume_service
+  location:
+    lat: 30.456048
+    lon: -91.20524
+  requirements:
+  - service_name: wind_speed
+    kind: sensor
+    count: 5
+    cells: 3
+  - service_name: wind_direction
+    kind: sensor
+    count: 5
+    cells: 3
+  - service_name: temperature
+    kind: sensor
+    count: 5
+    cells: 3
+  - service_name: humidity
+    kind: sensor
+    count: 5
+    cells: 3
+  - service_name: aerosol_concentration
+    kind: sensor
+    count: 5
+    cells: 3
+  - service_name: computation_service_plume
+    kind: fog
+  - service_name: plume_service
+    kind: fog
+    deployable: true
+    artifact: data_integration_service.jar
+  period_s: 15.0
+  deadline_s: 15.0
+- id: '2'
+  name: impose_plume_service
+  location:
+    lat: 30.456048
+    lon: -91.20524
+  requirements:
+  - service_name: impose_plume_service
+    kind: cloud
+  depends_on:
+  - '1'
+  period_s: 15.0
+  deadline_s: 15.0
+- id: '3'
+  name: vehicle_status_service
+  location:
+    lat: 30.456048
+    lon: -91.20524
+  requirements:
+  - service_name: vehicle_status_service
+    kind: cloud
+  depends_on:
+  - '2'
+  period_s: 15.0
+  deadline_s: 15.0
+- id: '4'
+  name: camera_feed_intersection_1 + traffic_flow_service
+  location:
+    lat: 30.456048
+    lon: -91.20524
+  requirements:
+  - service_name: camera_feed_intersection_1
+    kind: sensor
+    count: 4
+  - service_name: traffic_flow_service
+    kind: fog
+    deployable: true
+    artifact: Traffic_Flow_Finder.jar
+  depends_on:
+  - '3'
+  period_s: 15.0
+  deadline_s: 15.0
+  parallel_instances: 3
+  slot_locations:
+  - lat: 30.456587
+    lon: -91.204823
+  - lat: 30.455509
+    lon: -91.205553
+  - lat: 30.456587
+    lon: -91.206907
+- id: '5'
+  name: re_route_vehicle_service
+  location:
+    lat: 30.456048
+    lon: -91.20524
+  requirements:
+  - service_name: re_route_vehicle_service
+    kind: cloud
+  depends_on:
+  - '4'
+  period_s: 15.0
+  deadline_s: 15.0

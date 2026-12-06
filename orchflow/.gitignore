@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+results/
+dist/
+*.egg-info/
+deploy/vm/inventory.yaml
+deploy/vm/cloud-init.yaml
